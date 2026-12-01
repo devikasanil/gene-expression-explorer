@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Gene Expression Explorer · Copyright (c) 2026 Devika Sanil · MIT License · GEX-DS26-41F1CF -->
+  <meta name="author" content="Devika Sanil" />
+  <meta name="copyright" content="© 2026 Devika Sanil" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Healthy vs Lupus · Gene Expression Explorer</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+</head>
+<body>
+
+  <header>
+    <div class="logo">🧬 Gene Expression Explorer</div>
+    <div class="subtitle">Healthy donor vs lupus patients · interferon response</div>
+    <nav class="nav">
+      <a href="index.html">Home</a>
+      <a href="dashboard.html">Explorer</a>
+      <a href="compare.html" class="active">Healthy vs Lupus</a>
+      <a href="simulate.html">Simulation Lab</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Left: shared cell map -->
+    <section class="plot-section">
+      <div class="card">
+        <div class="card-header">
+          <h2>Cell Map</h2>
+          <div class="controls">
+            <div class="toggle-group" id="condition-filters"></div>
+            <div class="toggle-group" id="color-toggle">
+              <span class="label">Colour by</span>
+            </div>
+          </div>
+        </div>
+        <div id="map-plot"></div>
+      </div>
+    </section>
+
+    <!-- Right: sidebar -->
+    <aside class="sidebar">
+
+      <div class="card">
+        <h3>At a Glance</h3>
+        <div class="stats-grid">
+          <div class="stat"><span class="stat-value" id="g-healthy">–</span><span class="stat-label">Healthy cells</span></div>
+          <div class="stat"><span class="stat-value" id="g-lupus">–</span><span class="stat-label">Lupus cells</span></div>
+          <div class="stat"><span class="stat-value teal" id="g-fold">–</span><span class="stat-label">IFN signature ↑ after IFN-β</span></div>
+          <div class="stat"><span class="stat-value teal" id="g-agree">–</span><span class="stat-label">Model vs expert labels</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Interferon Signature by Cell Type</h3>
+        <p class="hint">Mean expression of 15 interferon-stimulated genes — the molecular⁠​​‌​‌​​​​‌‌​​​‌‌​​‌​‌​​‌​​‌​​​​​​​‌‌​​‌​​​‌‌​​​​​​‌‌​​‌​​​‌‌​‌‌​​​‌​​​​​​‌​​​‌​​​‌‌​​‌​‌​‌‌‌​‌‌​​‌‌​‌​​‌​‌‌​‌​‌‌​‌‌​​​​‌​​‌​​​​​​‌​‌​​‌‌​‌‌​​​​‌​‌‌​‌‌‌​​‌‌​‌​​‌​‌‌​‌‌​​​​‌​​​​​​‌‌‌‌‌​​​​‌​​​​​​‌‌​​‌‌‌​‌‌​​‌​‌​‌‌​‌‌‌​​‌‌​​‌​‌​​‌​‌‌​‌​‌‌​​‌​‌​‌‌‌‌​​​​‌‌‌​​​​​‌‌‌​​‌​​‌‌​​‌​‌​‌‌‌​​‌‌​‌‌‌​​‌‌​‌‌​‌​​‌​‌‌​‌‌‌‌​‌‌​‌‌‌​​​‌​‌‌​‌​‌‌​​‌​‌​‌‌‌‌​​​​‌‌‌​​​​​‌‌​‌‌​​​‌‌​‌‌‌‌​‌‌‌​​‌​​‌‌​​‌​‌​‌‌‌​​‌​​​‌​​​​​​‌‌‌‌‌​​​​‌​​​​​​‌​​​‌‌‌​‌​​​‌​‌​‌​‌‌​​​​​‌​‌‌​‌​‌​​​‌​​​‌​‌​​‌‌​​‌‌​​‌​​​‌‌​‌‌​​​‌​‌‌​‌​​‌‌​‌​​​​‌‌​​​‌​‌​​​‌‌​​​‌‌​​​‌​‌​​​​‌‌​‌​​​‌‌​⁠ hallmark of lupus — in lupus cells at rest and after IFN-β.</p>
+        <div id="isg-plot" class="mini-plot"></div>
+      </div>
+
+      <div class="card">
+        <h3>Interferon Response Genes</h3>
+        <p class="hint">Genes switched on by interferon-β in lupus cells (same patients, Wilcoxon test).</p>
+        <div class="row"><select class="select" id="de-type"></select></div>
+        <div id="de-chart"></div>
+      </div>
+
+      <div class="card">
+        <h3>Every Patient Responds</h3>
+        <p class="hint">Interferon signature per lupus patient, at rest and after IFN-β.</p>
+        <div id="patient-plot" class="mini-plot"></div>
+      </div>
+
+      <div class="card">
+        <h3>Cell-Type Composition</h3>
+        <div id="comp-plot" class="mini-plot" style="height:200px"></div>
+      </div>
+
+      <div class="card">
+        <h3>About the Data</h3>
+        <p class="note" id="about-note"></p>
+      </div>
+
+    </aside>
+  </main>
+
+  <script src="compare.js"></script>
+</body>
+</html>

@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Gene Expression Explorer · Copyright (c) 2026 Devika Sanil · MIT License · GEX-DS26-41F1CF -->
+  <meta name="author" content="Devika Sanil" />
+  <meta name="copyright" content="© 2026 Devika Sanil" />
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Gene Expression Explorer</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{background:#060812;font-family:'Segoe UI',sans-serif;color:#e2e8f0;overflow-x:hidden}
+
+    .bg-grid{position:fixed;inset:0;background-image:linear-gradient(rgba(108,99,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(108,99,255,.05) 1px,transparent 1px);background-size:50px 50px;z-index:0;pointer-events:none}
+
+    .orb{position:fixed;border-radius:50%;z-index:0;pointer-events:none;opacity:.4}
+    .o1{width:600px;height:600px;background:radial-gradient(circle,#6c63ff,transparent 70%);top:-200px;left:-200px}
+    .o2{width:600px;height:600px;background:radial-gradient(circle,#00d4aa,transparent 70%);bottom:-200px;right:-200px}
+
+    section{min-height:100vh;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+
+    /* HERO */
+    #hero{flex-direction:column;padding:6rem 1rem 6rem}
+
+    .hero-label{font-size:.7rem;letter-spacing:4px;text-transform:uppercase;color:#6c63ff;margin-bottom:1.5rem;opacity:0;animation:fadeUp .8s .2s forwards;position:relative;z-index:2;text-align:center}
+
+    .hero-title{font-size:clamp(3.5rem,9vw,7rem);font-weight:900;letter-spacing:-4px;line-height:.9;text-align:center;opacity:0;animation:fadeUp .8s .4s forwards;position:relative;z-index:2}
+    .hero-title .line1{display:block;color:#fff}
+    .hero-title .line2{display:block;color:transparent;-webkit-text-stroke:2px rgba(108,99,255,.7)}
+    .hero-title .line3{display:block;color:#6c63ff}
+
+    .scroll-hint{position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.5rem;opacity:0;animation:fadeUp .8s 1.4s forwards;z-index:2}
+    .scroll-hint span{font-size:.65rem;letter-spacing:3px;color:#4a5272;text-transform:uppercase}
+    .scroll-line{width:1px;height:55px;background:linear-gradient(#6c63ff,transparent);animation:scrollPulse 2s ease-in-out infinite}
+    @keyframes scrollPulse{0%,100%{opacity:.3;transform:scaleY(1)}50%{opacity:1;transform:scaleY(1.15)}}
+
+    .dna-wrap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-25deg);z-index:1;opacity:0;animation:fadeIn 1.2s .6s forwards;will-change:transform,opacity}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+    /* INFO SECTION */
+    #info{flex-direction:column;gap:8rem;padding:8rem 4rem}
+
+    .section-eyebrow{font-size:.68rem;letter-spacing:4px;text-transform:uppercase;color:#6c63ff;margin-bottom:.8rem}
+    .section-title{font-size:clamp(1.8rem,4vw,2.8rem);font-weight:800;letter-spacing:-1.5px;line-height:1.05;margin-bottom:1.2rem;color:#fff}
+    .section-desc{font-size:.9rem;color:#7a829e;line-height:1.85;max-width:520px}
+
+    .split{display:flex;gap:5rem;align-items:center;max-width:960px;width:100%}
+    .split-rev{flex-direction:row-reverse}
+    .split-text{flex:1}
+    .split-visual{flex:0 0 300px}
+
+    .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:rgba(255,255,255,.06);border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,.06)}
+    .stat-box{background:#0a0c18;padding:1.8rem 1.2rem;text-align:center}
+    .stat-val{font-size:2.2rem;font-weight:900;display:block;line-height:1}
+    .stat-lbl{font-size:.65rem;letter-spacing:2.5px;text-transform:uppercase;color:#3a4262;margin-top:.4rem;display:block}
+    .sv-p{color:#6c63ff}.sv-t{color:#00d4aa}
+
+    .pipeline{display:flex;flex-direction:column;gap:.45rem}
+    .pipe-step{display:flex;align-items:center;gap:.9rem;padding:.75rem 1rem;border-radius:8px;border:1px solid rgba(255,255,255,.05);background:rgba(255,255,255,.02);transition:background .2s,border-color .2s}
+    .pipe-step:hover{background:rgba(255,255,255,.04);border-color:rgba(108,99,255,.2)}
+    .pipe-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+    .pipe-label{font-size:.82rem;color:#8892b0;flex:1}
+    .pipe-accent{font-size:.7rem;padding:.2rem .55rem;border-radius:4px;font-weight:600;white-space:nowrap}
+
+    .chips{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:1.6rem}
+    .chip{font-size:.7rem;padding:.3rem .8rem;border-radius:4px;font-weight:600;letter-spacing:.5px}
+    .chip-p{background:rgba(108,99,255,.15);color:#a89cff;border:1px solid rgba(108,99,255,.28)}
+    .chip-t{background:rgba(0,212,170,.1);color:#00d4aa;border:1px solid rgba(0,212,170,.22)}
+
+    /* CTA */
+    #cta{flex-direction:column;padding:6rem 2rem;text-align:center}
+    .divider{width:50px;height:2px;background:#6c63ff;margin:0 auto 2rem}
+    .cta-title{font-size:clamp(2.5rem,6vw,4.5rem);font-weight:900;letter-spacing:-3px;line-height:.95;color:#fff}
+    .cta-title span{color:#6c63ff}
+    .cta-sub{font-size:.88rem;color:#4a5272;margin-top:.8rem;letter-spacing:.5px}
+
+    .btn-row{display:flex;gap:1rem;margin-top:2.5rem;justify-content:center;flex-wrap:wrap}
+    .btn{display:inline-flex;align-items:center;gap:.5rem;padding:.95rem 2.2rem;border-radius:8px;font-size:.9rem;font-weight:700;cursor:pointer;letter-spacing:.3px;border:none;text-decoration:none;transition:transform .25s,box-shadow .25s;font-family:'Segoe UI',sans-serif}
+    .btn-main{background:#6c63ff;color:#fff;box-shadow:0 0 30px rgba(108,99,255,.3)}
+    .btn-main:hover{transform:translateY(-3px);box-shadow:0 0 50px rgba(108,99,255,.5)}
+    .btn-ghost{background:transparent;border:1px solid rgba(255,255,255,.12);color:#8892b0}
+    .btn-ghost:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.25);color:#e2e8f0}
+
+    .byline{font-size:.78rem;color:#2e3550;margin-top:3.5rem;letter-spacing:.5px}
+    .byline strong{color:#00d4aa;font-weight:600}
+
+    /* REVEAL ANIMATION */
+    .reveal{opacity:0;transform:translateY(50px);transition:opacity .9s cubic-bezier(.16,1,.3,1),transform .9s cubic-bezier(.16,1,.3,1)}
+    .reveal.visible{opacity:1;transform:translateY(0)}
+    .reveal-delay{transition-delay:.15s}
+    .reveal-delay2{transition-delay:.3s}
+
+    /* HERO UPGRADE */
+    #hero-field{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+    .hero-vignette{position:absolute;inset:0;z-index:1;pointer-events:none;
+      background:radial-gradient(ellipse 55% 45% at 50% 50%,rgba(6,8,18,.75),rgba(6,8,18,.2) 60%,transparent 80%)}
+    .hero-label{display:inline-flex;align-items:center;gap:.7rem;padding:.55rem 1.1rem .55rem .9rem;border-radius:999px;
+      border:1px solid rgba(108,99,255,.3);background:rgba(108,99,255,.08);backdrop-filter:blur(6px)}
+    .live-dot{width:7px;height:7px;border-radius:50%;background:#00d4aa;box-shadow:0 0 0 0 rgba(0,212,170,.6);animation:livePulse 2s infinite}
+    @keyframes livePulse{0%{box-shadow:0 0 0 0 rgba(0,212,170,.55)}70%{box-shadow:0 0 0 9px rgba(0,212,170,0)}100%{box-shadow:0 0 0 0 rgba(0,212,170,0)}}
+    .hero-title .line1{text-shadow:0 0 40px rgba(255,255,255,.12)}
+    .hero-title .line2{-webkit-text-stroke:2px rgba(124,116,255,.85);filter:drop-shadow(0 0 18px rgba(108,99,255,.35))}
+    .hero-title .line3{background:linear-gradient(90deg,#6c63ff 0%,#8b7dff 25%,#00d4aa 50%,#8b7dff 75%,#6c63ff 100%);background-size:200% 100%;
+      -webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 6s linear infinite;
+      filter:drop-shadow(0 0 28px rgba(108,99,255,.35))}
+    @keyframes shimmer{to{background-position:-200% 0}}
+    .hero-title .ch{display:inline-block;text-align:center}
+    .hero-title .ch.scr{font-family:Consolas,'Courier New',monospace;font-size:.5em;font-weight:700;letter-spacing:0;
+      vertical-align:middle;color:#00d4aa;-webkit-text-stroke:0;text-shadow:0 0 18px rgba(0,212,170,.75)}
+    .hero-title .line2 .ch.scr{color:transparent;-webkit-text-stroke:1.5px #00d4aa;text-shadow:none}
+    .hero-title .line3 .ch.scr{-webkit-text-fill-color:#00d4aa}
+    .hero-title{transition:translate .3s ease-out}
+    .hero-stats{display:flex;align-items:center;gap:1rem;margin-top:2rem;position:relative;z-index:2;flex-wrap:wrap;justify-content:center;
+      font-size:.78rem;color:#4a5272;letter-spacing:.3px;opacity:0;animation:fadeUp .8s 1.3s forwards}
+    .hero-stats b{color:#e2e8f0;font-weight:700}
+    .hero-stats i{width:4px;height:4px;border-radius:50%;background:#2e3550}
+
+    /* Scroll invitation */
+    .scroll-hint{text-decoration:none;gap:.7rem;transition:opacity .5s,translate .5s;cursor:pointer;
+      left:0;right:0;margin-inline:auto;width:max-content;max-width:92vw}
+    .scroll-hint .scroll-text{font-size:.78rem;letter-spacing:.5px;text-transform:none;color:#8892b0;padding:.45rem 1rem;border-radius:999px;
+      border:1px solid rgba(255,255,255,.08);background:rgba(10,12,24,.55);backdrop-filter:blur(6px);transition:border-color .3s,color .3s}
+    .scroll-hint .scroll-text b{color:#00d4aa;font-weight:600}
+    .scroll-hint:hover .scroll-text{border-color:rgba(0,212,170,.45);color:#e2e8f0}
+    .scroll-hint .mouse{width:22px;height:34px;border:2px solid #3a4262;border-radius:12px;display:flex;justify-content:center;padding-top:6px}
+    .scroll-hint .wheel{width:3px;height:7px;border-radius:2px;background:#00d4aa;animation:wheel 1.8s ease-in-out infinite}
+    @keyframes wheel{0%{transform:translateY(0);opacity:1}70%{transform:translateY(10px);opacity:0}100%{transform:translateY(0);opacity:0}}
+    .scroll-hint .chevrons{display:flex;flex-direction:column;align-items:center;margin-top:-.2rem}
+    .scroll-hint .chevrons i{width:10px;height:10px;border-right:2px solid #6c63ff;border-bottom:2px solid #6c63ff;transform:rotate(45deg);
+      margin-top:-4px;opacity:0;animation:chev 1.8s infinite}
+    .scroll-hint .chevrons i:nth-child(2){animation-delay:.25s}
+    @keyframes chev{0%{opacity:0;transform:translateY(-6px) rotate(45deg)}50%{opacity:1}100%{opacity:0;transform:translateY(6px) rotate(45deg)}}
+    .scroll-hint.gone{opacity:0!important;translate:0 20px;pointer-events:none}
+
+    /* Page progress bar */
+    .page-progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:50;transform-origin:0 50%;transform:scaleX(0);
+      background:linear-gradient(90deg,#6c63ff,#00d4aa,#ff6b9d);box-shadow:0 0 12px rgba(108,99,255,.6)}
+
+    @media(max-width:600px){
+      .hero-label{font-size:.58rem;letter-spacing:2.5px;padding:.5rem .9rem;max-width:92vw}
+      .hero-stats{gap:.6rem;font-size:.72rem;padding:0 1rem}
+      .hero-stats i{display:none}
+      .scroll-hint{bottom:1.6rem}
+      .scroll-hint .scroll-text{font-size:.72rem}
+    }
+    @media(max-height:640px){ .scroll-hint .mouse{display:none} }
+
+    /* CURSOR GLOW */
+    .cursor-glow{position:fixed;width:520px;height:520px;border-radius:50%;pointer-events:none;z-index:1;
+      background:radial-gradient(circle,rgba(108,99,255,.13),rgba(0,212,170,.05) 40%,transparent 70%);
+      transform:translate(-50%,-50%);left:-999px;top:-999px;transition:opacity .4s;mix-blend-mode:screen}
+
+    /* HERO TAGLINE */
+    .hero-typed{margin-top:2rem;font-size:clamp(.85rem,1.6vw,1.05rem);color:#8892b0;letter-spacing:.5px;position:relative;z-index:2;
+      opacity:0;animation:fadeUp .8s 1s forwards;min-height:1.6em;text-align:center}
+    .hero-typed .word{color:#00d4aa;font-weight:600}
+    .hero-typed .caret{display:inline-block;width:2px;height:1.1em;background:#00d4aa;vertical-align:-3px;margin-left:3px;animation:blink 1s steps(1) infinite}
+    @keyframes blink{50%{opacity:0}}
+
+    /* STORY (scroll-driven cell map) */
+    #story{height:420vh;position:relative;display:block;min-height:0;overflow:visible}
+    .story-sticky{position:sticky;top:0;height:100vh;display:grid;grid-template-columns:minmax(280px,38%) 1fr;align-items:center;gap:2rem;padding:0 4rem;max-width:1300px;margin:0 auto;z-index:2}
+    .story-steps{position:relative;height:300px}
+    .story-step{position:absolute;inset:0;opacity:0;transform:translateY(24px);transition:opacity .6s,transform .6s;pointer-events:none}
+    .story-step.active{opacity:1;transform:none}
+    .story-step .num{font-size:.68rem;letter-spacing:4px;color:#6c63ff;text-transform:uppercase;margin-bottom:.8rem}
+    .story-step h3{font-size:clamp(1.8rem,3.4vw,2.6rem);font-weight:800;letter-spacing:-1.5px;line-height:1.05;color:#fff;margin-bottom:1rem}
+    .story-step h3 span{color:#00d4aa}
+    .story-step p{font-size:.92rem;color:#7a829e;line-height:1.85;max-width:430px}
+    .story-progress{display:flex;gap:.5rem;margin-top:2rem;position:absolute;bottom:-3rem;left:0}
+    .story-progress i{width:28px;height:3px;border-radius:2px;background:rgba(255,255,255,.1);transition:background .4s,width .4s}
+    .story-progress i.on{background:#6c63ff;width:44px}
+    .story-canvas-wrap{position:relative;height:min(80vh,720px)}
+    #story-canvas{width:100%;height:100%;display:block}
+    .story-legend{position:absolute;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:.35rem .8rem;justify-content:flex-end;max-width:420px;
+      font-size:.7rem;color:#8892b0;opacity:0;transition:opacity .5s}
+    .story-legend.show{opacity:1}
+    .story-legend span{display:inline-flex;align-items:center;gap:.35rem}
+    .story-legend b{width:8px;height:8px;border-radius:50%;display:inline-block}
+
+    /* RESULTS STRIP */
+    #results{min-height:auto;padding:8rem 2rem 4rem;flex-direction:column}
+    .results-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;max-width:1100px;width:100%;
+      background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.06);border-radius:20px;overflow:hidden}
+    .result{background:#0a0c18;padding:2.4rem 1.6rem;position:relative;overflow:hidden}
+    .result::after{content:'';position:absolute;inset:auto -30% -60% auto;width:180px;height:180px;border-radius:50%;
+      background:radial-gradient(circle,var(--glow),transparent 70%);opacity:.25}
+    .result-val{font-size:clamp(2.4rem,4.5vw,3.6rem);font-weight:900;letter-spacing:-2px;line-height:1;display:block}
+    .result-lbl{font-size:.82rem;color:#7a829e;line-height:1.6;margin-top:.8rem;display:block}
+    .result-tag{font-size:.62rem;letter-spacing:2.5px;text-transform:uppercase;color:#3a4262;margin-bottom:1rem;display:block}
+
+    /* TOOLS */
+    #tools{min-height:auto;flex-direction:column;padding:6rem 2rem 8rem}
+    .tools-head{text-align:center;margin-bottom:3.5rem}
+    .tools-head .section-desc{margin:0 auto}
+    .tools-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem;max-width:1100px;width:100%}
+    .tool-card{position:relative;border-radius:18px;padding:1px;background:rgba(255,255,255,.07);text-decoration:none;color:inherit;
+      transition:transform .35s cubic-bezier(.16,1,.3,1)}
+    .tool-card::before{content:'';position:absolute;inset:0;border-radius:18px;opacity:0;transition:opacity .3s;
+      background:radial-gradient(380px circle at var(--mx,50%) var(--my,50%),var(--accent-c),transparent 45%)}
+    .tool-card:hover{transform:translateY(-6px)}
+    .tool-card:hover::before{opacity:1}
+    .tool-inner{position:relative;border-radius:17px;background:#0a0c18;height:100%;padding:1.6rem;display:flex;flex-direction:column;overflow:hidden}
+    .tool-inner::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity .3s;
+      background:radial-gradient(500px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.05),transparent 40%)}
+    .tool-card:hover .tool-inner::before{opacity:1}
+    .tool-art{height:150px;border-radius:12px;background:#0d0f1a;border:1px solid rgba(255,255,255,.05);margin-bottom:1.4rem;overflow:hidden}
+    .tool-art svg{width:100%;height:100%;display:block}
+    .tool-kicker{font-size:.65rem;letter-spacing:3px;text-transform:uppercase;margin-bottom:.5rem}
+    .tool-title{font-size:1.35rem;font-weight:800;color:#fff;letter-spacing:-.5px;margin-bottom:.6rem}
+    .tool-desc{font-size:.84rem;color:#7a829e;line-height:1.7;flex:1}
+    .tool-go{margin-top:1.2rem;font-size:.82rem;font-weight:700;display:inline-flex;align-items:center;gap:.4rem}
+    .tool-go .arr{transition:transform .25s}
+    .tool-card:hover .tool-go .arr{transform:translateX(5px)}
+
+    /* tool art animations */
+    @keyframes pulseDot{0%,100%{opacity:.35}50%{opacity:1}}
+    .pd{animation:pulseDot 2.4s ease-in-out infinite}
+    @keyframes growBar{0%,15%{transform:scaleY(.12)}55%,100%{transform:scaleY(1)}}
+    .gb{transform-box:fill-box;transform-origin:bottom;animation:growBar 3.2s cubic-bezier(.16,1,.3,1) infinite alternate}
+
+    #how{flex-direction:column;gap:8rem;padding:4rem 4rem 8rem;min-height:auto}
+
+    /* RESPONSIVE */
+    @media(max-width:900px){
+      .story-sticky{grid-template-columns:1fr;grid-template-rows:auto 1fr;padding:4.5rem 1.25rem 1.5rem;gap:1rem;align-items:stretch}
+      .story-steps{height:170px}
+      .story-step p{font-size:.84rem;line-height:1.65}
+      .story-progress{bottom:-1.2rem}
+      .story-canvas-wrap{height:auto;min-height:0}
+      .story-legend{justify-content:center;max-width:none;left:0}
+      .results-grid{grid-template-columns:1fr 1fr}
+      .tools-grid{grid-template-columns:1fr}
+      .cursor-glow{display:none}
+    }
+    @media(max-width:768px){
+      .split{flex-direction:column!important;gap:3rem}
+      .split-visual{flex:unset;width:100%}
+      #info,#how{padding:5rem 1.5rem;gap:5rem}
+      #results{padding:5rem 1.25rem 2rem}
+      #tools{padding:4rem 1.25rem 5rem}
+    }
+    @media(max-width:480px){
+      .results-grid{grid-template-columns:1fr}
+    }
+    @media(prefers-reduced-motion:reduce){
+      *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+      .cursor-glow{display:none}
+    }
+  </style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="orb o1"></div>
+<div class="orb o2"></div>
+<div class="cursor-glow" id="cursor-glow"></div>
+<div class="page-progress" id="page-progress" aria-hidden="true"></div>
+
+<!-- ── HERO ── -->
+<section id="hero">
+  <canvas id="hero-field" aria-hidden="true"></canvas>
+  <div class="hero-vignette" aria-hidden="true"></div>
+  <div class="dna-wrap">
+    <canvas id="dna" width="260" height="400"></canvas>
+  </div>
+  <div class="hero-label"><span class="live-dot"></span>Single-Cell RNA Sequencing · Deep Learning</div>
+  <h1 class="hero-title" aria-label="Gene Expression Explorer">
+    <span class="line1" data-scramble>Gene</span>
+    <span class="line2" data-scramble>Expression</span>
+    <span class="line3" data-scramble>Explorer</span>
+  </h1>
+  <p class="hero-typed" aria-label="Autoencoders, SHAP, lupus and a gene-editing simulator">
+    <span id="typed-prefix">Decoding blood⁠​​‌​‌​​​​‌‌​​​‌‌​​‌​‌​​‌​​‌​​​​​​​‌‌​​‌​​​‌‌​​​​​​‌‌​​‌​​​‌‌​‌‌​​​‌​​​​​​‌​​​‌​​​‌‌​​‌​‌​‌‌‌​‌‌​​‌‌​‌​​‌​‌‌​‌​‌‌​‌‌​​​​‌​​‌​​​​​​‌​‌​​‌‌​‌‌​​​​‌​‌‌​‌‌‌​​‌‌​‌​​‌​‌‌​‌‌​​​​‌​​​​​​‌‌‌‌‌​​​​‌​​​​​​‌‌​​‌‌‌​‌‌​​‌​‌​‌‌​‌‌‌​​‌‌​​‌​‌​​‌​‌‌​‌​‌‌​​‌​‌​‌‌‌‌​​​​‌‌‌​​​​​‌‌‌​​‌​​‌‌​​‌​‌​‌‌‌​​‌‌​‌‌‌​​‌‌​‌‌​‌​​‌​‌‌​‌‌‌‌​‌‌​‌‌‌​​​‌​‌‌​‌​‌‌​​‌​‌​‌‌‌‌​​​​‌‌‌​​​​​‌‌​‌‌​​​‌‌​‌‌‌‌​‌‌‌​​‌​​‌‌​​‌​‌​‌‌‌​​‌​​​‌​​​​​​‌‌‌‌‌​​​​‌​​​​​​‌​​​‌‌‌​‌​​​‌​‌​‌​‌‌​​​​​‌​‌‌​‌​‌​​​‌​​​‌​‌​​‌‌​​‌‌​​‌​​​‌‌​‌‌​​​‌​‌‌​‌​​‌‌​‌​​​​‌‌​​​‌​‌​​​‌‌​​​‌‌​​​‌​‌​​​​‌‌​‌​​​‌‌​⁠ cells with </span><span class="word" id="typed-word"></span><span class="caret"></span>
+  </p>
+  <div class="hero-stats" id="hero-stats">
+    <span><b id="hs-cells">2,638</b> healthy cells</span><i></i>
+    <span><b id="hs-types">9</b> cell types</span><i></i>
+    <span><b id="hs-lupus">24,248</b> lupus cells</span><i></i>
+    <span><b>1</b> neural network</span>
+  </div>
+  <a class="scroll-hint" href="#info" id="scroll-hint" aria-label="Scroll down to start the story">
+    <span class="scroll-text">Scroll to watch <b>2,638 cells</b> come alive</span>
+    <div class="mouse"><div class="wheel"></div></div>
+    <div class="chevrons" aria-hidden="true"><i></i><i></i></div>
+  </a>
+</section>
+
+<!-- ── INFO ── -->
+<section id="info">
+
+  <div class="split reveal">
+    <div class="split-text">
+      <div class="section-eyebrow">About the project</div>
+      <h2 class="section-title">Deep learning<br>meets genomics</h2>
+      <p class="section-desc">A PyTorch denoising autoencoder compresses each cell's expression of 1,838 highly-variable genes into a 64-dimensional latent space. UMAP reduces this to 2D, Leiden clustering reveals distinct blood cell populations, and SHAP decodes which genes define each cluster — all from real PBMC human blood data.</p>
+      <div class="chips">
+        <span class="chip chip-p">PyTorch</span>
+        <span class="chip chip-p">Scanpy</span>
+        <span class="chip chip-t">UMAP</span>
+        <span class="chip chip-p">Leiden</span>
+        <span class="chip chip-t">SHAP</span>
+        <span class="chip chip-t">FastAPI</span>
+        <span class="chip chip-p">scRNA-seq</span>
+      </div>
+    </div>
+    <div class="split-visual reveal reveal-delay">
+      <div class="stat-grid">
+        <div class="stat-box"><span class="stat-val sv-p" id="s-cells" data-count="2638">2,638</span><span class="stat-lbl">Cells</span></div>
+        <div class="stat-box"><span class="stat-val sv-t" id="s-genes" data-count="1838">1,838</span><span class="stat-lbl">Genes</span></div>
+        <div class="stat-box"><span class="stat-val sv-t" id="s-clusters" data-count="9">9</span><span class="stat-lbl">Clusters</span></div>
+        <div class="stat-box"><span class="stat-val sv-p" id="s-latent" data-count="64" data-suffix="D">64D</span><span class="stat-lbl">Latent Space</span></div>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<!-- ── STORY: scroll to watch the cells organise themselves ── -->
+<section id="story">
+  <div class="story-sticky">
+    <div class="story-steps">
+      <div class="story-step active" data-step="0">
+        <div class="num">01 · Raw data</div>
+        <h3>Every dot is<br>a <span>cell.</span></h3>
+        <p>2,638 white blood⁠​​‌​‌​​​​‌‌​​​‌‌​​‌​‌​​‌​​‌​​​​​​​‌‌​​‌​​​‌‌​​​​​​‌‌​​‌​​​‌‌​‌‌​​​‌​​​​​​‌​​​‌​​​‌‌​​‌​‌​‌‌‌​‌‌​​‌‌​‌​​‌​‌‌​‌​‌‌​‌‌​​​​‌​​‌​​​​​​‌​‌​​‌‌​‌‌​​​​‌​‌‌​‌‌‌​​‌‌​‌​​‌​‌‌​‌‌​​​​‌​​​​​​‌‌‌‌‌​​​​‌​​​​​​‌‌​​‌‌‌​‌‌​​‌​‌​‌‌​‌‌‌​​‌‌​​‌​‌​​‌​‌‌​‌​‌‌​​‌​‌​‌‌‌‌​​​​‌‌‌​​​​​‌‌‌​​‌​​‌‌​​‌​‌​‌‌‌​​‌‌​‌‌‌​​‌‌​‌‌​‌​​‌​‌‌​‌‌‌‌​‌‌​‌‌‌​​​‌​‌‌​‌​‌‌​​‌​‌​‌‌‌‌​​​​‌‌‌​​​​​‌‌​‌‌​​​‌‌​‌‌‌‌​‌‌‌​​‌​​‌‌​​‌​‌​‌‌‌​​‌​​​‌​​​​​​‌‌‌‌‌​​​​‌​​​​​​‌​​​‌‌‌​‌​​​‌​‌​‌​‌‌​​​​​‌​‌‌​‌​‌​​​‌​​​‌​‌​​‌‌​​‌‌​​‌​​​‌‌​‌‌​​​‌​‌‌​‌​​‌‌​‌​​​​‌‌​​​‌​‌​​​‌‌​​​‌‌​​​‌​‌​​​​‌‌​‌​​​‌‌​⁠ cells from one healthy donor. Each is a list of thousands of gene readings — on its own, just noise. Keep scrolling.</p>
+      </div>
+      <div class="story-step" data-step="1">
+        <div class="num">02 · Autoencoder + UMAP</div>
+        <h3>The network<br>finds <span>order.</span></h3>
+        <p>A denoising autoencoder squeezes each cell into 64 numbers. UMAP turns those into a map where similar cells land together — no labels given.</p>
+      </div>
+      <div class="story-step" data-step="2">
+        <div class="num">03 · Leiden + SHAP</div>
+        <h3><span id="story-ntypes">Nine</span> cell types<br><span>emerge.</span></h3>
+        <p>Clustering splits the map into immune populations, and SHAP reveals the genes the model uses to tell them apart — textbook markers like CD79A, NKG7 and PPBP.</p>
+      </div>
+      <div class="story-step" data-step="3">
+        <div class="num">04 · Lupus</div>
+        <h3>Then the cells<br>catch <span style="color:#ff6b9d">fire.</span></h3>
+        <p>Cells from 8 lupus patients are mapped onto the same model. After an interferon-β hit they glow with the interferon signature that drives the disease.</p>
+      </div>
+      <div class="story-progress"><i class="on"></i><i></i><i></i><i></i></div>
+    </div>
+    <div class="story-canvas-wrap">
+      <canvas id="story-canvas" aria-label="Animated map of blood cells assembling into cell-type clusters"></canvas>
+      <div class="story-legend" id="story-legend"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── RESULTS ── -->
+<section id="results">
+  <div class="tools-head reveal">
+    <div class="section-eyebrow">Results</div>
+    <h2 class="section-title">What the model found</h2>
+  </div>
+  <div class="results-grid reveal reveal-delay">
+    <div class="result" style="--glow:#ff6b9d">
+      <span class="result-tag">Lupus</span>
+      <span class="result-val" style="color:#ff6b9d" data-count="9.9" data-decimals="1" data-suffix="×" id="r-fold">9.9×</span>
+      <span class="result-lbl">rise in the interferon signature — in every cell type, in all 8 patients</span>
+    </div>
+    <div class="result" style="--glow:#00d4aa">
+      <span class="result-tag">Reference mapping</span>
+      <span class="result-val" style="color:#00d4aa" data-count="83.5" data-decimals="1" data-suffix="%" id="r-agree">83.5%</span>
+      <span class="result-lbl">agreement with expert labels on 24,248 lupus cells the model never saw</span>
+    </div>
+    <div class="result" style="--glow:#6c63ff">
+      <span class="result-tag">Clustering</span>
+      <span class="result-val" style="color:#a89cff" data-count="9" data-decimals="0" id="r-types">9</span>
+      <span class="result-lbl">immune cell types discovered without a single label</span>
+    </div>
+    <div class="result" style="--glow:#ffd166">
+      <span class="result-tag">Simulation</span>
+      <span class="result-val" style="color:#ffd166" data-count="58" data-decimals="0" data-suffix="%" id="r-flip">58%</span>
+      <span class="result-lbl">of a killer-gene boost is enough to turn a T cell into an NK cell</span>
+    </div>
+  </div>
+</section>
+
+<!-- ── TOOLS ── -->
+<section id="tools">
+  <div class="tools-head reveal">
+    <div class="section-eyebrow">Three ways in</div>
+    <h2 class="section-title">Pick your experiment</h2>
+    <p class="section-desc">Every page runs on the same trained model, served live by a FastAPI backend.</p>
+  </div>
+  <div class="tools-grid">
+    <a class="tool-card reveal" href="dashboard.html" style="--accent-c:rgba(108,99,255,.7)">
+      <div class="tool-inner">
+        <div class="tool-art" data-art="explorer"></div>
+        <div class="tool-kicker" style="color:#a89cff">01 · Explorer</div>
+        <div class="tool-title">Map of the blood</div>
+        <div class="tool-desc">Fly around the UMAP, click any cell, and see which genes the network relies on to identify its type.</div>
+        <div class="tool-go" style="color:#a89cff">Open explorer <span class="arr">→</span></div>
+      </div>
+    </a>
+    <a class="tool-card reveal reveal-delay" href="compare.html" style="--accent-c:rgba(255,107,157,.7)">
+      <div class="tool-inner">
+        <div class="tool-art">
+          <svg viewBox="0 0 300 150" preserveAspectRatio="none" aria-hidden="true">
+            <g fill="#6c63ff" opacity=".55">
+              <rect x="22" y="112" width="14" height="18" rx="3"/><rect x="76" y="110" width="14" height="20" rx="3"/>
+              <rect x="130" y="114" width="14" height="16" rx="3"/><rect x="184" y="108" width="14" height="22" rx="3"/>
+              <rect x="238" y="112" width="14" height="18" rx="3"/>
+            </g>
+            <g fill="url(#gFire)">
+              <rect class="gb" x="40" y="40" width="14" height="90" rx="3"/>
+              <rect class="gb" x="94" y="22" width="14" height="108" rx="3" style="animation-delay:.15s"/>
+              <rect class="gb" x="148" y="48" width="14" height="82" rx="3" style="animation-delay:.3s"/>
+              <rect class="gb" x="202" y="30" width="14" height="100" rx="3" style="animation-delay:.45s"/>
+              <rect class="gb" x="256" y="44" width="14" height="86" rx="3" style="animation-delay:.6s"/>
+            </g>
+            <defs><linearGradient id="gFire" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd166"/><stop offset="1" stop-color="#ff6b9d"/></linearGradient></defs>
+            <line x1="10" y1="130.5" x2="290" y2="130.5" stroke="#2a2f4a"/>
+          </svg>
+        </div>
+        <div class="tool-kicker" style="color:#ff6b9d">02 · Healthy vs Lupus</div>
+        <div class="tool-title">The interferon fire</div>
+        <div class="tool-desc">24,248 cells from lupus patients mapped onto the healthy model — resting vs. an interferon flare, cell type by cell type.</div>
+        <div class="tool-go" style="color:#ff6b9d">See the comparison <span class="arr">→</span></div>
+      </div>
+    </a>
+    <a class="tool-card reveal reveal-delay2" href="simulate.html" style="--accent-c:rgba(0,212,170,.7)">
+      <div class="tool-inner">
+        <div class="tool-art">
+          <svg viewBox="0 0 300 150" aria-hidden="true">
+            <g opacity=".5">
+              <circle cx="60" cy="95" r="26" fill="#6c63ff" opacity=".25"/><circle cx="235" cy="45" r="26" fill="#ffd166" opacity=".25"/>
+              <circle cx="52" cy="90" r="3" fill="#6c63ff"/><circle cx="66" cy="100" r="3" fill="#6c63ff"/><circle cx="58" cy="104" r="3" fill="#6c63ff"/>
+              <circle cx="72" cy="88" r="3" fill="#6c63ff"/><circle cx="48" cy="99" r="3" fill="#6c63ff"/>
+              <circle cx="228" cy="40" r="3" fill="#ffd166"/><circle cx="242" cy="50" r="3" fill="#ffd166"/><circle cx="236" cy="34" r="3" fill="#ffd166"/>
+              <circle cx="246" cy="38" r="3" fill="#ffd166"/><circle cx="226" cy="52" r="3" fill="#ffd166"/>
+            </g>
+            <path id="simPath" d="M60 95 C 110 120, 150 20, 235 45" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2" stroke-dasharray="3 6"/>
+            <circle cx="60" cy="95" r="8" fill="none" stroke="#fff" stroke-width="2"/>
+            <path d="M0,-11 L3,-3.5 11,-3.5 4.5,1.5 7,10 0,5 -7,10 -4.5,1.5 -11,-3.5 -3,-3.5Z" fill="#00d4aa" stroke="#fff" stroke-width="1.2">
+              <animateMotion dur="3.2s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;.75;1" calcMode="spline" keySplines=".4 0 .2 1;0 0 1 1">
+                <mpath href="#simPath"/>
+              </animateMotion>
+              <animate attributeName="fill" values="#6c63ff;#00d4aa;#ffd166;#ffd166" keyTimes="0;.4;.75;1" dur="3.2s" repeatCount="indefinite"/>
+            </path>
+          </svg>
+        </div>
+        <div class="tool-kicker" style="color:#00d4aa">03 · Simulation Lab</div>
+        <div class="tool-title">Edit genes, watch it change</div>
+        <div class="tool-desc">Knock out or switch on genes in any cell and watch the AI predict its new identity, live, step by step.</div>
+        <div class="tool-go" style="color:#00d4aa">Start simulating <span class="arr">→</span></div>
+      </div>
+    </a>
+  </div>
+</section>
+
+<!-- ── HOW IT WORKS ── -->
+<section id="how">
+  <div class="split split-rev">
+    <div class="split-text reveal">
+      <div class="section-eyebrow">Pipeline</div>
+      <h2 class="section-title">How it works</h2>
+      <p class="section-desc">Each stage transforms raw gene counts into interpretable insights — from noisy biology to clean cluster visualisations with gene-level explanations.</p>
+    </div>
+    <div class="split-visual reveal reveal-delay">
+      <div class="pipeline">
+        <div class="pipe-step">
+          <div class="pipe-dot" style="background:#6c63ff"></div>
+          <span class="pipe-label">Raw scRNA-seq data</span>
+          <span class="pipe-accent" style="background:rgba(108,99,255,.15);color:#a89cff">PBMC 3k</span>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-dot" style="background:#8b5cf6"></div>
+          <span class="pipe-label">Preprocessing &amp; QC</span>
+          <span class="pipe-accent" style="background:rgba(108,99,255,.1);color:#a89cff">Scanpy</span>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-dot" style="background:#00d4aa"></div>
+          <span class="pipe-label">Autoencoder (64D latent)</span>
+          <span class="pipe-accent" style="background:rgba(0,212,170,.1);color:#00d4aa">PyTorch</span>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-dot" style="background:#00b894"></div>
+          <span class="pipe-label">UMAP projection</span>
+          <span class="pipe-accent" style="background:rgba(0,212,170,.1);color:#00d4aa">2D</span>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-dot" style="background:#ff6b9d"></div>
+          <span class="pipe-label">Leiden clustering</span>
+          <span class="pipe-accent" style="background:rgba(255,107,157,.1);color:#ff6b9d" id="s-pipe-clusters">9 clusters</span>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-dot" style="background:#ffd166"></div>
+          <span class="pipe-label">SHAP explainability</span>
+          <span class="pipe-accent" style="background:rgba(255,209,102,.1);color:#ffd166">Top genes</span>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-dot" style="background:#4cc9f0"></div>
+          <span class="pipe-label">Lupus reference mapping</span>
+          <span class="pipe-accent" style="background:rgba(76,201,240,.1);color:#4cc9f0">24k cells</span>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-dot" style="background:#c77dff"></div>
+          <span class="pipe-label">In-silico perturbation</span>
+          <span class="pipe-accent" style="background:rgba(199,125,255,.1);color:#c77dff">What-if</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<!-- ── CTA ── -->
+<section id="cta">
+  <div class="reveal" style="text-align:center">
+    <div class="divider"></div>
+    <h2 class="cta-title">Ready to<br><span>explore?</span></h2>
+    <p class="cta-sub">Interactive UMAP · SHAP explanations · Lupus interferon response · Gene-editing simulator</p>
+    <div class="btn-row">
+      <button class="btn btn-main" onclick="window.location.href='dashboard.html'">Explore the data →</button>
+      <button class="btn btn-ghost" onclick="window.location.href='compare.html'">Healthy vs Lupus</button>
+      <button class="btn btn-ghost" onclick="window.location.href='simulate.html'">Simulation Lab</button>
+      <button class="btn btn-ghost" onclick="window.open('https://github.com/devikasanil','_blank')">View on GitHub</button>
+    </div>
+    <p class="byline">Built by <strong>Devika Sanil</strong> &nbsp;·&nbsp; PBMC Single-Cell RNA-seq &nbsp;·&nbsp; 2026</p>
+  </div>
+</section>
+
+<script>
+const c = document.getElementById('dna');
+const cx = c.getContext('2d');
+let t = 0;
+
+function drawDNA() {
+  cx.clearRect(0, 0, 260, 400);
+  const midX = 130, H = 400, turns = 3, steps = 100;
+
+  for (let i = 0; i < steps; i++) {
+    const p = i / steps;
+    const angle = p * Math.PI * 2 * turns + t;
+    const y = 20 + p * (H - 40);
+    const x1 = midX + Math.cos(angle) * 52;
+    const x2 = midX + Math.cos(angle + Math.PI) * 52;
+    const depth = Math.sin(angle);
+    const alpha = 0.2 + 0.8 * Math.abs(depth);
+
+    if (i % 5 === 0) {
+      cx.beginPath(); cx.moveTo(x1, y); cx.lineTo(x2, y);
+      cx.strokeStyle = `rgba(0,212,170,${alpha * 0.4})`; cx.lineWidth = 1.5; cx.stroke();
+
+      const r1 = depth > 0 ? 5.5 : 3;
+      cx.beginPath(); cx.arc(x1, y, r1, 0, Math.PI * 2);
+      cx.fillStyle = `rgba(108,99,255,${alpha})`; cx.fill();
+
+      const r2 = depth < 0 ? 5.5 : 3;
+      cx.beginPath(); cx.arc(x2, y, r2, 0, Math.PI * 2);
+      cx.fillStyle = `rgba(0,212,170,${alpha})`; cx.fill();
+    }
+  }
+
+  [0, Math.PI].forEach((off, si) => {
+    cx.beginPath();
+    for (let i = 0; i <= steps; i++) {
+      const p = i / steps;
+      const angle = p * Math.PI * 2 * turns + t + off;
+      const y = 20 + p * (H - 40);
+      const x = midX + Math.cos(angle) * 52;
+      i === 0 ? cx.moveTo(x, y) : cx.lineTo(x, y);
+    }
+    cx.strokeStyle = si === 0 ? 'rgba(108,99,255,0.9)' : 'rgba(0,212,170,0.9)';
+    cx.shadowColor = si === 0 ? 'rgba(108,99,255,0.9)' : 'rgba(0,212,170,0.9)';
+    cx.shadowBlur = 14;
+    cx.lineWidth = 2.5; cx.stroke();
+    cx.shadowBlur = 0;
+  });
+
+  t += 0.018;
+  requestAnimationFrame(drawDNA);
+}
+drawDNA();
+
+window.addEventListener('scroll', () => {
+  const scrollY = window.scrollY;
+  const heroH = document.getElementById('hero').offsetHeight;
+  const progress = Math.min(scrollY / heroH, 1);
+  const wrap = document.querySelector('.dna-wrap');
+  if (wrap) {
+    wrap.style.opacity = Math.max(0, 1 - progress * 1.8);
+    wrap.style.transform = `translate(-50%,-50%) rotate(${-25 + progress * 20}deg) scale(${1 + progress * 0.12})`;
+  }
+});
+
+const reveals = document.querySelectorAll('.reveal');
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.12 });
+reveals.forEach(r => obs.observe(r));
+</script>
+<script src="home.js"></script>
+</body>
+</html>
