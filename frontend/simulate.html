@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Gene Expression Explorer · Copyright (c) 2026 Devika Sanil · MIT License · GEX-DS26-41F1CF -->
+  <meta name="author" content="Devika Sanil" />
+  <meta name="copyright" content="© 2026 Devika Sanil" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Simulation Lab · Gene Expression Explorer</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+</head>
+<body>
+
+  <header>
+    <div class="logo">🧬 Gene Expression Explorer</div>
+    <div class="subtitle">In-silico perturbation lab · edit genes, watch the cell change</div>
+    <nav class="nav">
+      <a href="index.html">Home</a>
+      <a href="dashboard.html">Explorer</a>
+      <a href="compare.html">Healthy vs Lupus</a>
+      <a href="simulate.html" class="active">Simulation Lab</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Left: map -->
+    <section class="plot-section">
+      <div class="card">
+        <div class="card-header">
+          <h2>Perturbation Map</h2>
+          <span class="muted" id="map-caption">Pick a scenario or click any cell to start</span>
+        </div>
+        <div id="map-plot"></div>
+      </div>
+    </section>
+
+    <!-- Right: controls + results -->
+    <aside class="sidebar">
+
+      <div class="card">
+        <h3>Scenarios</h3>
+        <div class="preset-grid" id="presets"></div>
+        <p class="muted" id="preset-desc" style="margin-top:.7rem"></p>
+      </div>
+
+      <div class="card">
+        <h3>Starting Cell</h3>
+        <div class="row">
+          <select class="select" id="start-type"></select>
+        </div>
+        <p class="hint">…or click any cell on the map.</p>
+        <div id="start-info" style="margin-top:.6rem"></div>
+      </div>
+
+      <div class="card">
+        <h3>Gene Edits</h3>
+        <div class="gene-chips" id="gene-chips"></div>
+        <p class="hint" id="chips-hint">Click a chip to flip knockout ↔ overexpress.</p>
+
+        <div class="section-label">Add a gene</div>
+        <div class="row">
+          <input class="text-input" id="gene-input" list="gene-list" placeholder="e.g. GZMB" autocomplete="off" />
+          <datalist id="gene-list"></datalist>
+          <select class="select" id="gene-mode" style="width:auto">
+            <option value="overexpress">↑ Over</option>
+            <option value="knockout">✕ KO</option>
+          </select>
+          <button class="btn-small" id="add-gene">Add</button>
+        </div>
+
+        <div class="section-label">Reprogram one type into another</div>
+        <div class="row">
+          <select class="select" id="rp-from"></select>
+          <span class="muted">→</span>
+          <select class="select" id="rp-to"></select>
+        </div>
+        <div class="row">
+          <button class="btn-small" id="rp-load" style="flex:1">Load SHAP recipe</button>
+          <button class="btn-small" id="clear-genes">Clear</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Run</h3>
+        <button class="btn-primary" id="run" style="margin-top:.8rem">▶ Run simulation</button>
+        <div class="slider-head"><span>Perturbation strength</span><strong id="strength-val">0%</strong></div>
+        <input type="range" id="strength" min="0" max="12" value="0" step="1" disabled />
+        <div class="verdict" id="verdict" style="display:none"></div>
+      </div>
+
+      <div class="card">
+        <h3>Predicted Cell Type</h3>
+        <p class="hint">Bar = now · white tick = before the edit</p>
+        <div id="probs" style="margin-top:.7rem"></div>
+      </div>
+
+      <div class="card">
+        <h3>Knock-on Effects</h3>
+        <p class="hint">Other genes the autoencoder expects to change (log-expression).</p>
+        <div id="downstream"></div>
+      </div>
+
+      <div class="card">
+        <h3>How It Works</h3>
+        <p class="note">
+          The edited expression profile is fed through the trained networks at increasing strength.
+          The <strong>classifier</strong> gives the cell-type probabilities, the <strong>encoder</strong> places the cell
+          on the map (next to its most similar real cells), and the <strong>decoder</strong> reveals which other genes
+          the model has learned to move together with your edits.<br><br>
+          This is a "what-if" experiment on a model of healthy⁠​​‌​‌​​​​‌‌​​​‌‌​​‌​‌​​‌​​‌​​​​​​​‌‌​​‌​​​‌‌​​​​​​‌‌​​‌​​​‌‌​‌‌​​​‌​​​​​​‌​​​‌​​​‌‌​​‌​‌​‌‌‌​‌‌​​‌‌​‌​​‌​‌‌​‌​‌‌​‌‌​​​​‌​​‌​​​​​​‌​‌​​‌‌​‌‌​​​​‌​‌‌​‌‌‌​​‌‌​‌​​‌​‌‌​‌‌​​​​‌​​​​​​‌‌‌‌‌​​​​‌​​​​​​‌‌​​‌‌‌​‌‌​​‌​‌​‌‌​‌‌‌​​‌‌​​‌​‌​​‌​‌‌​‌​‌‌​​‌​‌​‌‌‌‌​​​​‌‌‌​​​​​‌‌‌​​‌​​‌‌​​‌​‌​‌‌‌​​‌‌​‌‌‌​​‌‌​‌‌​‌​​‌​‌‌​‌‌‌‌​‌‌​‌‌‌​​​‌​‌‌​‌​‌‌​​‌​‌​‌‌‌‌​​​​‌‌‌​​​​​‌‌​‌‌​​​‌‌​‌‌‌‌​‌‌‌​​‌​​‌‌​​‌​‌​‌‌‌​​‌​​​‌​​​​​​‌‌‌‌‌​​​​‌​​​​​​‌​​​‌‌‌​‌​​​‌​‌​‌​‌‌​​​​​‌​‌‌​‌​‌​​​‌​​​‌​‌​​‌‌​​‌‌​​‌​​​‌‌​‌‌​​​‌​‌‌​‌​​‌‌​‌​​​​‌‌​​​‌​‌​​​‌‌​​​‌‌​​​‌​‌​​​​‌‌​‌​​​‌‌​⁠ blood cells — a way to explore what the
+          network has learned, not a prediction of what a real cell would do.
+        </p>
+      </div>
+
+    </aside>
+  </main>
+
+  <script src="simulate.js"></script>
+</body>
+</html>

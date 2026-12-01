@@ -1,0 +1,380 @@
+{
+ "0": [
+  {
+   "gene": "TRABD2A",
+   "shap_value": 0.039248943120516654
+  },
+  {
+   "gene": "LTB",
+   "shap_value": 0.036239754655820536
+  },
+  {
+   "gene": "IL32",
+   "shap_value": 0.03240490937658036
+  },
+  {
+   "gene": "RP11-291B21.2",
+   "shap_value": 0.03040384330357095
+  },
+  {
+   "gene": "LDLRAP1",
+   "shap_value": 0.02416639055494756
+  },
+  {
+   "gene": "PITPNA-AS1",
+   "shap_value": 0.02356095806618736
+  },
+  {
+   "gene": "ADPRM",
+   "shap_value": 0.02293046054964804
+  },
+  {
+   "gene": "TMX3",
+   "shap_value": 0.022634076951472067
+  },
+  {
+   "gene": "PTPRCAP",
+   "shap_value": 0.02233433466721884
+  },
+  {
+   "gene": "CARS",
+   "shap_value": 0.01995461561319493
+  }
+ ],
+ "1": [
+  {
+   "gene": "S100A8",
+   "shap_value": 0.27586053496688534
+  },
+  {
+   "gene": "LGALS2",
+   "shap_value": 0.22904355204836904
+  },
+  {
+   "gene": "TYROBP",
+   "shap_value": 0.18058479770885916
+  },
+  {
+   "gene": "FCN1",
+   "shap_value": 0.17161303757783572
+  },
+  {
+   "gene": "CST3",
+   "shap_value": 0.15985381684016028
+  },
+  {
+   "gene": "LST1",
+   "shap_value": 0.14815624790217283
+  },
+  {
+   "gene": "MS4A6A",
+   "shap_value": 0.12538123502767853
+  },
+  {
+   "gene": "CTSS",
+   "shap_value": 0.12314723090439805
+  },
+  {
+   "gene": "ASGR1",
+   "shap_value": 0.12032428182610297
+  },
+  {
+   "gene": "AIF1",
+   "shap_value": 0.11545785785549212
+  }
+ ],
+ "2": [
+  {
+   "gene": "TNFRSF4",
+   "shap_value": 0.10114958183626507
+  },
+  {
+   "gene": "MAL",
+   "shap_value": 0.08385272964341986
+  },
+  {
+   "gene": "LTB",
+   "shap_value": 0.07439072146731426
+  },
+  {
+   "gene": "IL32",
+   "shap_value": 0.056528500001328696
+  },
+  {
+   "gene": "GPR183",
+   "shap_value": 0.05631187478717305
+  },
+  {
+   "gene": "CORO1B",
+   "shap_value": 0.056310076686115915
+  },
+  {
+   "gene": "GIMAP7",
+   "shap_value": 0.050640224519293786
+  },
+  {
+   "gene": "NDUFA12",
+   "shap_value": 0.04954827092117419
+  },
+  {
+   "gene": "RP11-18H21.1",
+   "shap_value": 0.04353532743580798
+  },
+  {
+   "gene": "ICOS",
+   "shap_value": 0.040785105483800016
+  }
+ ],
+ "3": [
+  {
+   "gene": "NKG7",
+   "shap_value": 0.39614582028492396
+  },
+  {
+   "gene": "CST7",
+   "shap_value": 0.3321136393682512
+  },
+  {
+   "gene": "CCL5",
+   "shap_value": 0.26566751810980066
+  },
+  {
+   "gene": "GZMA",
+   "shap_value": 0.2506512901714455
+  },
+  {
+   "gene": "GZMH",
+   "shap_value": 0.24301806366602893
+  },
+  {
+   "gene": "CTSW",
+   "shap_value": 0.19295277960722962
+  },
+  {
+   "gene": "FGFBP2",
+   "shap_value": 0.15770581740848916
+  },
+  {
+   "gene": "PRF1",
+   "shap_value": 0.13591306818816498
+  },
+  {
+   "gene": "CCL4",
+   "shap_value": 0.13134701220429396
+  },
+  {
+   "gene": "GZMK",
+   "shap_value": 0.12235313972250302
+  }
+ ],
+ "4": [
+  {
+   "gene": "CD79A",
+   "shap_value": 0.3666720592156977
+  },
+  {
+   "gene": "MS4A1",
+   "shap_value": 0.36627191063409925
+  },
+  {
+   "gene": "CD79B",
+   "shap_value": 0.29489771859309444
+  },
+  {
+   "gene": "HLA-DQB1",
+   "shap_value": 0.2328447149408226
+  },
+  {
+   "gene": "HLA-DQA1",
+   "shap_value": 0.22999322714176867
+  },
+  {
+   "gene": "TCL1A",
+   "shap_value": 0.20969952346344312
+  },
+  {
+   "gene": "HLA-DPB1",
+   "shap_value": 0.20425451148870483
+  },
+  {
+   "gene": "LINC00926",
+   "shap_value": 0.18906211706746495
+  },
+  {
+   "gene": "HLA-DRB1",
+   "shap_value": 0.1828055454707544
+  },
+  {
+   "gene": "HLA-DPA1",
+   "shap_value": 0.16946085449845127
+  }
+ ],
+ "5": [
+  {
+   "gene": "FCGR3A",
+   "shap_value": 0.2986618973480952
+  },
+  {
+   "gene": "LST1",
+   "shap_value": 0.20330702943264772
+  },
+  {
+   "gene": "IFITM3",
+   "shap_value": 0.202110502651727
+  },
+  {
+   "gene": "C1QA",
+   "shap_value": 0.19931193301174663
+  },
+  {
+   "gene": "CEBPB",
+   "shap_value": 0.1701005659564482
+  },
+  {
+   "gene": "FCER1G",
+   "shap_value": 0.14610508438024938
+  },
+  {
+   "gene": "ABI3",
+   "shap_value": 0.14140035472849125
+  },
+  {
+   "gene": "AIF1",
+   "shap_value": 0.13644610018554476
+  },
+  {
+   "gene": "IFI30",
+   "shap_value": 0.12248593205351692
+  },
+  {
+   "gene": "SAT1",
+   "shap_value": 0.10939833608623037
+  }
+ ],
+ "6": [
+  {
+   "gene": "GZMK",
+   "shap_value": 0.15000465277616487
+  },
+  {
+   "gene": "NCR3",
+   "shap_value": 0.09631462985777055
+  },
+  {
+   "gene": "IL32",
+   "shap_value": 0.06715186102426038
+  },
+  {
+   "gene": "MLLT6",
+   "shap_value": 0.06087433559008635
+  },
+  {
+   "gene": "LTB",
+   "shap_value": 0.05567697092860361
+  },
+  {
+   "gene": "CCL5",
+   "shap_value": 0.05261709731099775
+  },
+  {
+   "gene": "GZMA",
+   "shap_value": 0.04819977190619703
+  },
+  {
+   "gene": "NKG7",
+   "shap_value": 0.04756251792643635
+  },
+  {
+   "gene": "SPIN1",
+   "shap_value": 0.04616557097077528
+  },
+  {
+   "gene": "CST7",
+   "shap_value": 0.04532546050058701
+  }
+ ],
+ "7": [
+  {
+   "gene": "FCER1A",
+   "shap_value": 0.8672401313103852
+  },
+  {
+   "gene": "CLEC10A",
+   "shap_value": 0.6199316860026751
+  },
+  {
+   "gene": "SERPINF1",
+   "shap_value": 0.3591455739765711
+  },
+  {
+   "gene": "ENHO",
+   "shap_value": 0.3161714658356027
+  },
+  {
+   "gene": "CD1C",
+   "shap_value": 0.1849835721277793
+  },
+  {
+   "gene": "HLA-DQA1",
+   "shap_value": 0.14550654270085484
+  },
+  {
+   "gene": "CST3",
+   "shap_value": 0.10596667130278481
+  },
+  {
+   "gene": "HLA-DQB1",
+   "shap_value": 0.10236471728761401
+  },
+  {
+   "gene": "PLD4",
+   "shap_value": 0.09702574900832422
+  },
+  {
+   "gene": "HLA-DPB1",
+   "shap_value": 0.09408134801333794
+  }
+ ],
+ "8": [
+  {
+   "gene": "PPBP",
+   "shap_value": 0.4720028502050943
+  },
+  {
+   "gene": "PF4",
+   "shap_value": 0.4237866851266163
+  },
+  {
+   "gene": "MYL9",
+   "shap_value": 0.36959199799491976
+  },
+  {
+   "gene": "SDPR",
+   "shap_value": 0.33054542131952125
+  },
+  {
+   "gene": "AP001189.4",
+   "shap_value": 0.28955013943820224
+  },
+  {
+   "gene": "SPARC",
+   "shap_value": 0.2647914375635513
+  },
+  {
+   "gene": "ACRBP",
+   "shap_value": 0.2407914645139538
+  },
+  {
+   "gene": "PTCRA",
+   "shap_value": 0.23713605389222525
+  },
+  {
+   "gene": "TMEM40",
+   "shap_value": 0.23672162602738378
+  },
+  {
+   "gene": "NRGN",
+   "shap_value": 0.21769596154865975
+  }
+ ]
+}
